@@ -76,13 +76,15 @@
     <div class="tier">
       <div class="tier-title">Python stdlib server · 127.0.0.1:8765</div>
       <div class="box"><b>server.py</b>
-        <span>routing · CSRF check · 10&thinsp;s sampler thread · 1&thinsp;h history ring</span></div>
+        <span>routing · Host/Origin + CSRF checks · 10&thinsp;s sampler · 1&thinsp;h history · TTL cache for slow collectors</span></div>
       <div class="box"><b>memstats.py</b>
         <span>collectors: memory, swap, pressure, process groups</span></div>
       <div class="box"><b>actions.py</b>
         <span>quit / force-kill / relaunch apps · brew services · purge</span></div>
       <div class="box"><b>launchd.py</b>
         <span>startup items: list, stop/start, enable/disable autostart</span></div>
+      <div class="box"><b>orphans.py</b>
+        <span>leaked process clusters: detect, reap (children first)</span></div>
     </div>
 
     <div class="arrows">
@@ -100,7 +102,7 @@
   </div>
 
   <div class="legend">
-    <span><span class="dot" style="background:var(--accent)"></span>frontend (served by server.py)</span>
+    <span><span class="dot" style="background:var(--accent)"></span>frontend (served by ram_manager/server.py)</span>
     <span><span class="dot" style="background:var(--green)"></span>every action validated against a fresh listing, user-owned processes only</span>
     <span><span class="dot" style="background:var(--red)"></span>protected: Apple agents &amp; critical system processes are never touched</span>
   </div>

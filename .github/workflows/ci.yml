@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Lint
+        run: pipx run ruff check .
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Smoke test against the real system
+        run: |
+          python -m ram_manager --port 8799 &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8799/api/stats > stats.json && break; sleep 1; done
+          python -c "import json; d=json.load(open('stats.json'))['data']; assert d['memory']['totalBytes'] > 0; print('ok', d['version'])"
+      - name: Build wheel
+        run: pipx run build --wheel && unzip -l dist/*.whl | grep static/app.js

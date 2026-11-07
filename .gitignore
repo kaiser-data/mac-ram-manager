@@ -3,3 +3,10 @@ __pycache__/
 .DS_Store
 *.log
 graphify-out/
+.ruff_cache/
+.pytest_cache/
+.venv/
+build/
+dist/
+*.egg-info/
+HANDOFF.md

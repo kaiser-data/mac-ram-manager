@@ -212,6 +212,30 @@ body { background: var(--page); }
 
 .sys-actions { display: flex; flex-direction: column; gap: 10px; }
 
+/* -- leaked orphan clusters ------------------------------------------- */
+.card-alert {
+  border-color: color-mix(in oklab, var(--status-warning) 55%, var(--border));
+  background: color-mix(in oklab, var(--status-warning) 7%, var(--surface-1));
+}
+.orphan-list { display: flex; flex-direction: column; }
+.orphan-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  padding: 10px 4px; border-bottom: 1px solid var(--grid); font-size: 13px;
+}
+.orphan-row:last-child { border-bottom: none; }
+.orphan-row .proc-actions { flex-shrink: 0; }
+.orphan-row .proc-actions .btn { white-space: nowrap; }
+.orphan-info { min-width: 0; }
+.orphan-title { font-weight: 600; }
+.orphan-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.orphan-cmd {
+  display: block; margin-top: 4px; font-size: 10.5px; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .orphan-row { flex-direction: column; align-items: stretch; }
+}
+
 /* -- toast ------------------------------------------------------------ */
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);

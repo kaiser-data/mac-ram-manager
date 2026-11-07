@@ -12,7 +12,7 @@
   <header class="topbar">
     <div>
       <h1>RAM Manager</h1>
-      <p class="subtitle">localhost · refreshes every 5&thinsp;s</p>
+      <p class="subtitle">v__RAM_VERSION__ · localhost · refreshes every 5&thinsp;s</p>
     </div>
     <div class="topbar-right">
       <span id="pressure-pill" class="pill">
@@ -50,6 +50,16 @@
       <p class="value" id="cached">–</p>
       <p class="tile-foot muted">reclaimable by macOS on demand</p>
     </article>
+  </section>
+
+  <section id="orphan-card" class="card card-alert" hidden>
+    <div class="card-head">
+      <h2>Leaked process clusters</h2>
+      <p class="muted">groups of identical processes whose parent died — macOS
+        reparented them to launchd, where they idle and hold swap. Safe to reap:
+        nothing is supervising them.</p>
+    </div>
+    <div id="orphan-list" class="orphan-list" aria-live="polite"></div>
   </section>
 
   <section class="card">

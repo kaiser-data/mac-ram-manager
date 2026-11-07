@@ -13,7 +13,7 @@ import signal
 import subprocess
 import time
 
-import memstats
+from . import memstats
 
 SUBPROCESS_TIMEOUT_SECONDS = 60
 SERVICE_ACTIONS = ("start", "stop", "restart")

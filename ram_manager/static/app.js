@@ -47,11 +47,11 @@ async function api(path, options = {}) {
   return payload.data;
 }
 
-async function runAction(path, body, confirmText) {
+async function runAction(path, body, confirmText, describe) {
   if (confirmText && !window.confirm(confirmText)) return;
   try {
-    await api(path, { method: "POST", body: JSON.stringify(body || {}) });
-    showToast("Done");
+    const data = await api(path, { method: "POST", body: JSON.stringify(body || {}) });
+    showToast(describe ? describe(data) : "Done");
     await refresh();
   } catch (error) {
     showToast(error.message, true);
@@ -355,6 +355,76 @@ function renderServices(services) {
   }));
 }
 
+/* ---------- leaked orphan clusters ---------- */
+
+function fmtAge(seconds) {
+  if (seconds >= 86400) return Math.floor(seconds / 86400) + "d";
+  if (seconds >= 3600) return Math.floor(seconds / 3600) + "h";
+  return Math.max(1, Math.floor(seconds / 60)) + "m";
+}
+
+function describeReap(result) {
+  const n = result.signalled.length;
+  let text = `Stopped ${n} process${n === 1 ? "" : "es"}`;
+  if (result.keptNewest) text += " · kept the newest";
+  if (result.failed.length) text += ` · ${result.failed.length} refused`;
+  return text;
+}
+
+function renderOrphans(clusters) {
+  const card = $("orphan-card");
+  const container = $("orphan-list");
+  if (!card || !container) return;
+
+  card.hidden = clusters.length === 0;
+  if (!clusters.length) return;
+
+  container.replaceChildren(...clusters.map((cluster) => {
+    const row = document.createElement("div");
+    row.className = "orphan-row";
+
+    const total = cluster.count + cluster.descendantCount;
+    const info = document.createElement("div");
+    info.className = "orphan-info";
+
+    const title = document.createElement("div");
+    title.className = "orphan-title";
+    title.textContent = `${cluster.label} × ${cluster.count}`;
+
+    const meta = document.createElement("div");
+    meta.className = "orphan-meta";
+    meta.textContent = [
+      `${total} processes total`,
+      `${fmtBytes(cluster.rssBytes)} resident`,
+      `oldest ${fmtAge(cluster.oldestAgeSeconds)}`,
+    ].join(" · ");
+
+    const cmd = document.createElement("code");
+    cmd.className = "orphan-cmd";
+    cmd.textContent = cluster.command;
+    cmd.title = cluster.command;
+
+    info.append(title, meta, cmd);
+
+    const buttons = document.createElement("div");
+    buttons.className = "proc-actions";
+    buttons.append(
+      makeButton(`Reap all ${total}`, "btn btn-danger", () =>
+        runAction("/api/reap-orphans", { id: cluster.id },
+          `Reap all ${total} '${cluster.label}' processes?\n\n` +
+          `These have no living parent and nothing is supervising them.`,
+          describeReap)),
+      makeButton("Keep newest", "btn", () =>
+        runAction("/api/reap-orphans", { id: cluster.id, keepNewest: true },
+          `Reap ${cluster.count - 1} of ${cluster.count} '${cluster.label}' ` +
+          `processes, keeping the most recent?`, describeReap)),
+    );
+
+    row.append(info, buttons);
+    return row;
+  }));
+}
+
 /* ---------- launchd startup items ---------- */
 
 function renderAgents(agents) {
@@ -406,7 +476,14 @@ function renderAgents(agents) {
 
 /* ---------- main loop ---------- */
 
+let refreshing = false;
+let refreshQueued = false;
+
 async function refresh() {
+  // Never stack requests behind a slow one; remember to run once more so a
+  // refresh requested after an action still sees the post-action state.
+  if (refreshing) { refreshQueued = true; return; }
+  refreshing = true;
   try {
     latest = await api("/api/stats");
     renderTiles(latest);
@@ -415,9 +492,13 @@ async function refresh() {
     renderProcesses(latest.topGroups || []);
     renderTail(latest.processSummary);
     renderServices(latest.services || []);
+    renderOrphans(latest.orphanClusters || []);
     renderAgents(latest.agents || []);
   } catch (error) {
     showToast("stats refresh failed: " + error.message, true);
+  } finally {
+    refreshing = false;
+    if (refreshQueued) { refreshQueued = false; refresh(); }
   }
 }
 
@@ -429,5 +510,9 @@ $("proc-filter").oninput = (event) => {
   if (latest) renderProcesses(latest.topGroups || []);
 };
 
+// Poll only while the tab is visible; catch up immediately on return.
+setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh();
+});
 refresh();
-setInterval(refresh, REFRESH_MS);
