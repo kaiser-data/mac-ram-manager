@@ -3,7 +3,7 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mac-ram-manager"
+name = "agent-ram-saver"
 dynamic = ["version"]
 description = "Actionable, zero-dependency RAM dashboard for macOS: see what eats memory, then fix it from the same page."
 readme = "README.md"
@@ -24,11 +24,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/kaiser-data/mac-ram-manager"
-Issues = "https://github.com/kaiser-data/mac-ram-manager/issues"
+Homepage = "https://github.com/kaiser-data/agent-ram-saver"
+Issues = "https://github.com/kaiser-data/agent-ram-saver/issues"
 
 [project.scripts]
-ram-manager = "ram_manager.server:main"
+agent-ram-saver = "ram_manager.server:main"
 
 [tool.setuptools]
 packages = ["ram_manager"]

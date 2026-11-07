@@ -1,4 +1,4 @@
-/* RAM Manager dashboard: polls /api/stats, renders tiles, history chart,
+/* agent-ram-saver dashboard: polls /api/stats, renders tiles, history chart,
    process groups, brew services, and launchd startup items. */
 "use strict";
 
@@ -102,7 +102,8 @@ function renderChart(history) {
 
   const plotW = width - left - right;
   const plotH = height - top - bottom;
-  const maxY = Math.max(...history.map((s) => s.usedBytes), 1) * 1.12;
+  const maxY = Math.max(
+    ...history.map((s) => Math.max(s.usedBytes, s.swapUsedBytes)), 1) * 1.12;
   const t0 = history[0].t;
   const t1 = history[history.length - 1].t;
   const span = Math.max(t1 - t0, 1);
@@ -119,13 +120,18 @@ function renderChart(history) {
   }).join("");
 
   const last = history[history.length - 1];
+  // End labels: the higher series is labelled above its line, the lower one
+  // below it, so two close values never print on top of each other.
+  const memOnTop = last.usedBytes >= last.swapUsedBytes;
+  const memLabelY = y(last.usedBytes) + (memOnTop ? -8 : 16);
+  const swapLabelY = y(last.swapUsedBytes) + (memOnTop ? 16 : -8);
   svg.innerHTML = `
     ${gridLines}
     <line x1="${left}" x2="${width - right}" y1="${top + plotH}" y2="${top + plotH}" stroke="var(--baseline)" stroke-width="1"/>
     <path d="${path("usedBytes")}" fill="none" stroke="var(--series-mem)" stroke-width="2" stroke-linejoin="round"/>
     <path d="${path("swapUsedBytes")}" fill="none" stroke="var(--series-swap)" stroke-width="2" stroke-linejoin="round"/>
-    <text x="${width - right - 4}" y="${y(last.usedBytes) - 8}" text-anchor="end" fill="var(--series-mem)" font-size="11" font-weight="600">${(last.usedBytes / GB).toFixed(1)} GB</text>
-    <text x="${width - right - 4}" y="${y(last.swapUsedBytes) - 8}" text-anchor="end" fill="var(--series-swap)" font-size="11" font-weight="600">${(last.swapUsedBytes / GB).toFixed(1)} GB</text>
+    <text x="${width - right - 4}" y="${memLabelY}" text-anchor="end" fill="var(--series-mem)" font-size="11" font-weight="600">${(last.usedBytes / GB).toFixed(1)} GB</text>
+    <text x="${width - right - 4}" y="${swapLabelY}" text-anchor="end" fill="var(--series-swap)" font-size="11" font-weight="600">${(last.swapUsedBytes / GB).toFixed(1)} GB</text>
     <line id="crosshair" y1="${top}" y2="${top + plotH}" stroke="var(--baseline)" stroke-width="1" visibility="hidden"/>
   `;
   attachHover(svg, history, x, y);

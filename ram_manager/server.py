@@ -1,4 +1,4 @@
-"""RAM Manager — local dashboard server.
+"""agent-ram-saver — local dashboard server.
 
 Serves the dashboard on http://127.0.0.1:8765 (localhost only), samples
 memory stats in the background, and exposes action endpoints protected by
@@ -122,7 +122,7 @@ def _post_routes(body: dict) -> dict[str, Callable[[], object]]:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = f"RAMManager/{__version__}"
+    server_version = f"agent-ram-saver/{__version__}"
 
     # -- helpers ----------------------------------------------------------
     @property
@@ -262,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        prog="ram-manager", description="Actionable RAM dashboard for macOS")
+        prog="agent-ram-saver", description="Actionable RAM dashboard for macOS")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT,
                         help=f"port to listen on (default {DEFAULT_PORT})")
     parser.add_argument("--version", action="version",
@@ -276,7 +276,7 @@ def main(argv: list[str] | None = None) -> None:
         threading.Thread(target=cache.get, daemon=True).start()
 
     server = ThreadingHTTPServer((BIND_HOST, args.port), Handler)
-    print(f"RAM Manager {__version__} running → http://{BIND_HOST}:{args.port}")
+    print(f"agent-ram-saver {__version__} running → http://{BIND_HOST}:{args.port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

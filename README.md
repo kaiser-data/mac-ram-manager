@@ -1,18 +1,44 @@
-# 🧠 RAM Manager
+<div align="center">
 
-**A zero-dependency, actionable memory dashboard for macOS.** See what is eating
-your RAM, then fix it from the same page — quit apps, restart services, and stop
-background items from autostarting at login.
+# 🧠 agent-ram-saver
 
-![macOS](https://img.shields.io/badge/macOS-Sonoma%2B-black?logo=apple)
-![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
-![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-blue)
-[![CI](https://github.com/kaiser-data/mac-ram-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/kaiser-data/mac-ram-manager/actions/workflows/ci.yml)
+### Keep an 8 GB Mac usable while your AI agents run.
 
-<p align="center">
-  <img src="docs/screenshots/dashboard-dark.png" alt="RAM Manager dashboard" width="850">
-</p>
+**See what is eating your RAM, then fix it from the same page** — quit apps, restart
+services, stop background items from autostarting, and reap the MCP servers and
+helpers that closed agent sessions leave behind.
+
+<sub>Built for, and on, an 8 GB MacBook Air that runs several Claude Code sessions a day.</sub>
+
+[![CI](https://github.com/kaiser-data/agent-ram-saver/actions/workflows/ci.yml/badge.svg)](https://github.com/kaiser-data/agent-ram-saver/actions/workflows/ci.yml)
+![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
+![platform](https://img.shields.io/badge/macOS-Sonoma%2B-000000?logo=apple&logoColor=white)
+![license](https://img.shields.io/badge/license-MIT-blue)
+
+<br>
+
+<img src="docs/screenshots/dashboard-dark.png" alt="agent-ram-saver dashboard: memory, swap, compression, leaked process clusters, top consumers" width="850">
+
+</div>
+
+> **Try it in 60 seconds** — Python standard library only, binds to localhost,
+> changes nothing until you click a button and confirm:
+> ```bash
+> git clone https://github.com/kaiser-data/agent-ram-saver.git
+> cd agent-ram-saver && python3 -m ram_manager
+> # → open http://127.0.0.1:8765
+> ```
+
+## Why
+
+Agent sessions are memory-hungry and messy: every Claude Code, Cursor or Codex
+session can start its own MCP servers, language servers and tool wrappers, and
+when a session ends without cleaning up, those processes keep running with no
+parent — idle, invisible in the Dock, quietly holding swap. On an 8 GB machine
+that is the difference between a usable Mac and a beachball.
+Activity Monitor shows them one by one; agent-ram-saver finds them as a
+**cluster** and removes the whole group in one click.
 
 ## ✨ Features
 
@@ -43,8 +69,8 @@ background items from autostarting at login.
 ## 🚀 Quick start
 
 ```bash
-git clone https://github.com/kaiser-data/mac-ram-manager.git
-cd mac-ram-manager
+git clone https://github.com/kaiser-data/agent-ram-saver.git
+cd agent-ram-saver
 python3 -m ram_manager          # --port 9000 to change the port
 # → open http://127.0.0.1:8765
 ```
@@ -55,8 +81,8 @@ No pip install, no npm, no config — Python 3.9+ standard library only
 Or install it as a command with [pipx](https://pipx.pypa.io):
 
 ```bash
-pipx install git+https://github.com/kaiser-data/mac-ram-manager.git
-ram-manager
+pipx install git+https://github.com/kaiser-data/agent-ram-saver.git
+agent-ram-saver
 ```
 
 Prefer it always available? Register it as a login agent:
@@ -67,7 +93,7 @@ Prefer it always available? Register it as a login agent:
 ```
 
 The agent runs from the cloned folder and logs to
-`~/Library/Logs/ram-manager.log`.
+`~/Library/Logs/agent-ram-saver.log`.
 
 ## 🏛️ Architecture
 
